@@ -1,0 +1,15 @@
+# build output and local tooling
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/capacitor-cordova-android-plugins/
+node_modules/
+
+# signing material must never be committed
+*.keystore
+*.jks
+*.p12
+pass.txt
+keypass.txt
+keystore/
