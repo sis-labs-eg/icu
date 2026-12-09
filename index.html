@@ -725,6 +725,7 @@ function NotificationPanel({ notifications, emergencyAlerts, onClose, onClear, o
   const [copied, setCopied] = useState(false);
   const pcol = TC("#00C2FF");
   const [tab, setTab] = useState(initialTab || "general");
+  const wideN = useMediaQuery("(min-width: 900px)");
 
   const fmt = (iso) => {
     try {
@@ -737,10 +738,11 @@ function NotificationPanel({ notifications, emergencyAlerts, onClose, onClear, o
   return (
     <div style={{
       position: "fixed", inset: 0, background: TC("#000000CC"), zIndex: 400,
-      display: "flex", flexDirection: "column", justifyContent: "flex-end",
+      display: "flex", flexDirection: "column", justifyContent: wideN ? "center" : "flex-end",
     }} onClick={e => e.target === e.currentTarget && guardLeave(onClose)}>
       <div style={{
-        background: TC("#0A0F1E"), borderRadius: "20px 20px 0 0",
+        background: TC("#0A0F1E"), borderRadius: wideN ? 20 : "20px 20px 0 0",
+        width: wideN ? "min(760px, 94vw)" : undefined, margin: wideN ? "auto" : undefined,
         border: "1px solid " + TC("#1E293B") + "", maxHeight: "85vh",
         display: "flex", flexDirection: "column",
       }}>
@@ -7724,6 +7726,7 @@ function PermsEditor({ value, onChange, col }) {
 
 // ── Bed assignment for head/charge nurse ──────────────────────
 function BedAssignScreen({ accounts, currentUser, persistAccounts, onClose }) {
+  const wideA = useMediaQuery("(min-width: 900px)");
   const col = TC("#34D399");
   const [list, setList] = useState(accounts);
   const myUnits = ["admin", "hod"].includes(currentUser && currentUser.role) ? Object.keys(UNITS) : (permsOf(currentUser).units || []);
@@ -7819,11 +7822,12 @@ function AccountsManager({ accounts, currentUser, onSave, onClose }) {
   return (
     <div style={{
       position: "fixed", inset: 0, background: TC("#000000DD"), zIndex: 600,
-      display: "flex", flexDirection: "column", justifyContent: "flex-end",
+      display: "flex", flexDirection: "column", justifyContent: wideA ? "center" : "flex-end",
     }} onClick={e => e.target === e.currentTarget && guardLeave(onClose)}>
       <div style={{
-        background: TC("#0A0F1E"), border: `1px solid ${col}33`, borderRadius: "20px 20px 0 0",
+        background: TC("#0A0F1E"), border: `1px solid ${col}33`, borderRadius: wideA ? 20 : "20px 20px 0 0",
         maxHeight: "90vh", display: "flex", flexDirection: "column",
+        width: wideA ? "min(700px, 94vw)" : undefined, margin: wideA ? "auto" : undefined,
       }}>
         <div style={{ width: 40, height: 4, background: TC("#1E293B"), borderRadius: 2, margin: "12px auto 0" }} />
         <div style={{ padding: "10px 16px", borderBottom: "1px solid " + TC("#1E293B") + "", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -7911,6 +7915,7 @@ function readFontScale() {
 try { const _fs0 = readFontScale(); if (_fs0 !== 1) applyFontScale(_fs0); } catch (e) {}
 
 function TeamScreen({ currentUser, lang, accounts, persistAccounts, onClose }) {
+  const wideT = useMediaQuery("(min-width: 900px)");
   const L = (ar, en) => lang === "ar" ? ar : en;
   const [rows, setRows] = useState(null);
   const [invRows, setInvRows] = useState([]);
@@ -7998,7 +8003,7 @@ function TeamScreen({ currentUser, lang, accounts, persistAccounts, onClose }) {
   const inp2 = { width: "100%", boxSizing: "border-box", background: TC("#0B1220"), border: "1px solid " + TC("#1E293B"), borderRadius: 8, color: TC("#E2E8F0"), padding: "8px 10px", fontSize: 12, marginBottom: 6 };
   const chip = (on) => ({ padding: "4px 8px", borderRadius: 7, border: "1px solid " + (on ? TC("#00C2FF") : TC("#1E293B")), background: on ? TC("#00C2FF") + "22" : "transparent", color: on ? TC("#00C2FF") : TC("#94A3B8"), fontSize: 11, cursor: "pointer", marginRight: 4, marginBottom: 4 });
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 900, background: TC("#060B16"), overflowY: "auto", padding: 12, fontFamily: "'DM Sans', sans-serif" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 900, background: TC("#060B16"), overflowY: "auto", padding: wideT ? "18px max(16px, calc((100vw - 1100px) / 2))" : 12, fontFamily: "'DM Sans', sans-serif" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
         <div style={{ color: TC("#E2E8F0"), fontWeight: 700, fontSize: 15 }}><Ic n="users" s={15} /> {L("الفريق", "Team")}</div>
         <button onClick={onClose} style={{ background: TC("#1E293B"), border: "none", borderRadius: 8, color: TC("#E2E8F0"), padding: "6px 10px", cursor: "pointer" }}>✕</button>
