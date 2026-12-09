@@ -1205,6 +1205,7 @@ function StatCard({ label, value, sub, color, icon }) {
 }
 
 function Dashboard({ patients, allBeds }) {
+  const wideDash = useMediaQuery("(min-width: 900px)");
   const occupied = Object.keys(patients).length;
   const total = allBeds.length;
   const critical = Object.values(patients).filter(p => p.status === "critical").length;
@@ -1217,7 +1218,7 @@ function Dashboard({ patients, allBeds }) {
   });
 
   return (
-    <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={wideDash ? { padding: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, maxWidth: 1500, margin: "0 auto", alignItems: "start" } : { padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", gap: 8 }}>
         <StatCard label={T("t080")} value={occupied} sub={`${T("t372")} ${total} ${T("t373")}`} color={TC("#00C2FF")} icon="users" />
         <StatCard label={T("t081")} value={total - occupied} sub={`${Math.round(((total - occupied) / total) * 100)}% ${T("t374")}`} color={TC("#10B981")} icon="bed" />
@@ -1227,7 +1228,7 @@ function Dashboard({ patients, allBeds }) {
         <StatCard label={T("t083")} value={stable} color={TC("#10B981")} icon="dot:#10B981" />
       </div>
 
-      <div style={{ color: TC("#475569"), fontSize: 11, marginTop: 4, marginBottom: -4 }}>{T("t084")}</div>
+      <div style={wideDash ? { color: TC("#475569"), fontSize: 11, marginTop: 4, gridColumn: "1 / -1" } : { color: TC("#475569"), fontSize: 11, marginTop: 4, marginBottom: -4 }}>{T("t084")}</div>
       {unitStats.map(u => (
         <div key={u.key} style={{
           background: TC("#0F172A"), border: `1px solid ${u.color}33`,
@@ -1810,6 +1811,7 @@ function BedOverview({ form, unit, bed, col, onClose, onOpenTab }) {
 }
 
 function BedModal({ bed, unitKey, patient, onClose, onSave, onDischarge, canDelete, onDelete, canWrite, canDischarge, rolePerms, lockedSections = [], readOnly = false, currentUser, initialTab, initialOverview, onReadOnlyChange }) {
+  const wideModal = useMediaQuery("(min-width: 900px)");
   const unit = UNITS[unitKey];
   const [showReport, setShowReport] = useState(false);
   const [showOverview, setShowOverview] = useState(!!initialOverview);
@@ -2180,8 +2182,11 @@ function BedModal({ bed, unitKey, patient, onClose, onSave, onDischarge, canDele
     }} onClick={e => e.target === e.currentTarget && guardLeave(onClose)}>
       <div style={{
         background: TC("#0A0F1E"), border: `1px solid ${col}44`,
-        borderRadius: "20px 20px 0 0",
-        maxHeight: "93vh", display: "flex", flexDirection: "column",
+        borderRadius: wideModal ? 20 : "20px 20px 0 0",
+        maxHeight: wideModal ? "90vh" : "93vh",
+        width: wideModal ? "min(1120px, 96vw)" : undefined,
+        margin: wideModal ? "auto" : undefined,
+        display: "flex", flexDirection: "column",
       }}>
         {/* Handle */}
         <div style={{ width: 40, height: 4, background: TC("#1E293B"), borderRadius: 2, margin: "12px auto 0" }} />
@@ -6471,6 +6476,7 @@ function PatientCard({ bedId, patient, unitColor, unitLabel }) {
 }
 
 function EquipmentView({ equipment, setEquipment }) {
+  const wideEq = useMediaQuery("(min-width: 900px)");
   const types = { ventilator: "lungs", dialysis: "droplet", pump: "syringe", emergency: "bolt", cardiac: "heart", monitor: "pager", other: "gear" };
 
   const emptyForm = { name: "", type: "other", unit: "", capabilities: "", notes: "", status: "available", image: "" };
@@ -6515,10 +6521,10 @@ function EquipmentView({ equipment, setEquipment }) {
   const statusLabel = (s) => s === "in-use" ? T("t296") : s === "available" ? T("t374") : T("t298");
 
   return (
-    <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+    <div style={wideEq ? { padding: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, maxWidth: 1500, margin: "0 auto", alignItems: "start" } : { padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
 
       {/* Summary row */}
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={wideEq ? { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, gridColumn: "1 / -1" } : { display: "flex", gap: 8 }}>
         {[
           { label: T("t374"),         status: "available", color: TC("#10B981") },
           { label: T("t296"), status: "in-use",   color: TC("#FF6B35") },
@@ -6538,6 +6544,7 @@ function EquipmentView({ equipment, setEquipment }) {
 
       {/* Add button */}
       <button onClick={() => setShowForm(v => !v)} style={{
+        gridColumn: wideEq ? "1 / -1" : undefined,
         width: "100%", background: showForm ? TC("#1E293B") : TC("#0F172A"),
         border: "1px dashed " + TC("#1E293B") + "", borderRadius: 10,
         color: TC("#475569"), padding: "10px", cursor: "pointer", fontSize: 12,
@@ -6548,6 +6555,7 @@ function EquipmentView({ equipment, setEquipment }) {
       {/* Add form */}
       {showForm && (
         <div style={{
+          gridColumn: wideEq ? "1 / -1" : undefined,
           background: TC("#0F172A"), border: "1px solid " + TC("#00C2FF33") + "",
           borderRadius: 12, padding: 14, display: "flex", flexDirection: "column", gap: 10,
         }}>
@@ -7454,6 +7462,7 @@ function AudioRoom({ meeting, accounts, currentUser, onUpdate, onClose }) {
 }
 
 function Reports({ patients, allBeds, registry }) {
+  const wideRep = useMediaQuery("(min-width: 900px)");
   const total = allBeds.length;
   const occ   = Object.keys(patients).length;
   const critical  = Object.values(patients).filter(p => p.status === "critical").length;
@@ -7496,7 +7505,7 @@ function Reports({ patients, allBeds, registry }) {
   if (!allMonths.includes(selectedMonth)) allMonths.unshift(selectedMonth);
 
   return (
-    <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={wideRep ? { padding: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, maxWidth: 1500, margin: "0 auto", alignItems: "start" } : { padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
 
       {/* ── Today's census ── */}
       <div style={{ background: TC("#0F172A"), border: "1px solid " + TC("#00C2FF33") + "", borderRadius: 12, padding: 16 }}>
@@ -7554,7 +7563,7 @@ function Reports({ patients, allBeds, registry }) {
       )}
 
       {/* ── Monthly Report ── */}
-      <div style={{ background: TC("#0F172A"), border: "1px solid " + TC("#A855F733") + "", borderRadius: 12, padding: 16 }}>
+      <div style={{ gridColumn: wideRep ? "1 / -1" : undefined, background: TC("#0F172A"), border: "1px solid " + TC("#A855F733") + "", borderRadius: 12, padding: 16 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <div style={{ color: TC("#A855F7"), fontWeight: 700 }}><Ic n="calendar" s={13} /> {T("t348")}</div>
           <select value={selectedMonth} onChange={e => setSelectedMonth(e.target.value)}
@@ -9326,7 +9335,8 @@ function App() {
         )}
 
         {activeTab === "patients" && (
-          <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={wide ? { padding: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, maxWidth: 1500, margin: "0 auto", alignItems: "start" } : { padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={wide ? { gridColumn: "1 / -1" } : undefined}>
             <input
               value={patientSearch}
               onChange={e => setPatientSearch(e.target.value)}
@@ -9337,8 +9347,9 @@ function App() {
                 fontSize: 13, outline: "none", width: "100%", boxSizing: "border-box",
               }}
             />
+            </div>
             {filteredPatients.length === 0 && (
-              <div style={{ color: TC("#334155"), textAlign: "center", padding: 32, fontSize: 13 }}>
+              <div style={wide ? { color: TC("#334155"), textAlign: "center", padding: 32, fontSize: 13, gridColumn: "1 / -1" } : { color: TC("#334155"), textAlign: "center", padding: 32, fontSize: 13 }}>
                 لا يوجد مرضى مسجلين
               </div>
             )}
@@ -9361,20 +9372,22 @@ function App() {
         )}
 
         {activeTab === "equipment" && (
-          <EquipmentView equipment={equipment} setEquipment={setEquipment} />
+          <div style={wide ? { maxWidth: 1180, margin: "0 auto" } : undefined}><EquipmentView equipment={equipment} setEquipment={setEquipment} /></div>
         )}
 
         {activeTab === "ams" && (
-          <AMSMainView patients={patients} />
+          <div style={wide ? { maxWidth: 1180, margin: "0 auto" } : undefined}><AMSMainView patients={patients} /></div>
         )}
 
         {activeTab === "meeting" && (
+          <div style={wide ? { maxWidth: 1180, margin: "0 auto" } : undefined}>
           <MeetingRoom currentUser={currentUser} accounts={accounts || []} patients={patients}
             meetings={meetings} setMeetings={setMeetings} markUnsaved={() => setHasUnsaved(true)} />
+          </div>
         )}
 
         {activeTab === "reports" && (
-          <Reports patients={patients} allBeds={allBeds} registry={registry} />
+          <div style={wide ? { maxWidth: 1180, margin: "0 auto" } : undefined}><Reports patients={patients} allBeds={allBeds} registry={registry} /></div>
         )}
       </div>
       </div>
