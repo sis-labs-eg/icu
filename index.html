@@ -1692,6 +1692,7 @@ function BedOverview({ form, unit, bed, col, onClose, onOpenTab }) {
     : ((p.respSupport && p.respSupport.level) ? [{ ts: "", by: "", level: p.respSupport.level, device: p.respSupport.device, ventMode: p.ventMode, fio2: p.fio2, peep: p.peep }] : []);
   const vNow = vLog.length ? vLog : (has(p.bp) || has(p.hr) ? [{ ts: "", by: "", bp: p.bp, map: p.map, hr: p.hr, rr: p.rr, spo2: p.spo2, temp: p.temp, cvp: p.cvp, gcs: p.gcs }] : []);
   const labs = (p.labTrend || []).slice(-6).reverse();
+  const wideOv = useMediaQuery("(min-width: 900px)");
   const box = { background: TC("#0F172A"), border: "1px solid " + TC("#1E293B"), borderRadius: 12, padding: 11, marginBottom: 9 };
   const head = (title, tabId) => (
     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
@@ -1714,6 +1715,7 @@ function BedOverview({ form, unit, bed, col, onClose, onOpenTab }) {
         <button onClick={() => guardLeave(onClose)} style={{ background: TC("#1E293B"), border: "none", color: TC("#94A3B8"), borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontSize: 13 }}>✕</button>
       </div>
 
+      <div style={wideOv ? { display: "grid", gridTemplateColumns: "340px 1fr 1fr", gap: 10, alignItems: "start", maxWidth: 1500, margin: "0 auto" } : undefined}>
       <div style={box}>
         {head(T("t099"), "info")}
         {row("Name", p.name)}
@@ -1801,6 +1803,7 @@ function BedOverview({ form, unit, bed, col, onClose, onOpenTab }) {
         {row(T("t122"), j(p.handoverConcerns))}
         {row(T("t157"), j(p.pendingActions))}
         {!(has(p.endorseShift) || has(p.endorseNotes) || (p.handoverConcerns || []).length || (p.pendingActions || []).length || has(endBy) || endRow) && <div style={{ color: TC("#475569"), fontSize: 11 }}>{T("t587")}</div>}
+      </div>
       </div>
     </div>
   );
