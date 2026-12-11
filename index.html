@@ -214,7 +214,7 @@ const THEME_KEY = 'sgh-icu-theme';
 const APPVER_KEY = 'sgh-icu-appver';
 const APP_VERSION_CODE = 4;
 // v0.20.1: what is actually running, shown in Settings.
-const APP_BUILD_LABEL = "v0.21.4 · 53";
+const APP_BUILD_LABEL = "v0.21.5 · 54";
 
 // v0.20.0: a save that does not reach the server must be visible on screen.
 // From tonight the data he types is real, so a failed write may never look like
@@ -319,7 +319,7 @@ function defaultPerms(role) {
     case "specialist": return { ...full, units: [] };
     case "nursing_sup": case "head_nurse": case "charge_nurse":
       return { units: [], beds: {}, sections: ["info","vitals","endorse","lines","diet","resp_therapy"], mainTabs: [...ALL_MAINTABS], access: "write" };
-    case "staff_nurse": return { units: [], beds: {}, bedsOnly: true, sections: ["info","vitals","lines","labs","diet"], mainTabs: ["dashboard","beds","patients"], access: "write" };
+    case "staff_nurse": return { units: [], beds: {}, bedsOnly: true, sections: ["info","vitals","lines","labs","diet"], mainTabs: ["dashboard","beds","patients","meeting"], access: "write" };
     case "physio": return { units: [], beds: {}, sections: ["info","physio"], mainTabs: ["dashboard","beds","patients"], access: "write" };
     case "pharmacy": return { units: [], beds: {}, sections: ["info","pharmacy","labs"], readSections: ["labs"], mainTabs: ["dashboard","beds","patients"], access: "write" };
     case "dietitian": return { units: [], beds: {}, sections: ["info","diet","labs"], readSections: ["labs"], mainTabs: ["dashboard","beds","patients"], access: "write" };
@@ -329,6 +329,14 @@ function defaultPerms(role) {
   }
 }
 function permsOf(acc) { if (!acc) return null; return acc.perms || defaultPerms(acc.role); }
+// v0.21.5: the owner decided nursing gets the Meeting tab (Rooms is reached from it).
+// Stored perms for existing nurse accounts predate that, so the tab is granted here for every nurse role.
+function tabsOf(acc) {
+  const p = permsOf(acc) || {};
+  const tabs = (p.mainTabs || []).slice();
+  if (acc && NURSE_ROLES.indexOf(acc.role) >= 0 && tabs.indexOf("meeting") < 0) tabs.push("meeting");
+  return tabs;
+}
 async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("sgh-icu:" + text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -960,7 +968,7 @@ function mainTabsList() {
 }
 
 function DesktopRail({ activeTab, setActiveTab, currentUser, onMyAccount }) {
-  const locked = ALL_MAINTABS.filter(x => !((permsOf(currentUser) || {}).mainTabs || []).includes(x));
+  const locked = ALL_MAINTABS.filter(x => !tabsOf(currentUser).includes(x));
   const tabs = mainTabsList().filter(t => !(locked || []).includes(t.id));
   return (
     <aside style={{
@@ -1023,7 +1031,7 @@ function TopBar({ activeTab, setActiveTab, totalPatients, totalFree, currentUser
 
   const tabs = mainTabsList();
 
-  const lockedMainTabs = ALL_MAINTABS.filter(x => !((permsOf(currentUser) || {}).mainTabs || []).includes(x));
+  const lockedMainTabs = ALL_MAINTABS.filter(x => !tabsOf(currentUser).includes(x));
   const saveBtnStyle = {
     border: "none", borderRadius: 8, padding: "4px 5px",
     cursor: saveStatus === "saving" ? "default" : "pointer",
